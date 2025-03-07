@@ -1,0 +1,77 @@
+nohup: ignoring input
+?? Сервер запущен на http://89.110.114.60:3000
+?? Входящий Webhook: { message: { chat: { id: 12345 }, text: 'Тестовое сообщение' } }
+?? Сообщение от 12345: Тестовое сообщение
+?? Входящий Webhook: { message: { chat: { id: 12345 }, text: 'Тест через домен' } }
+?? Сообщение от 12345: Тест через домен
+?? Входящий Webhook: { message: { chat: { id: 12345 }, text: 'Проверка после рестарта' } }
+?? Сообщение от 12345: Проверка после рестарта
+?? Входящий Webhook: {
+  update_id: 800080969,
+  message: {
+    message_id: 89,
+    from: {
+      id: 345660516,
+      is_bot: false,
+      first_name: 'Kirill',
+      username: 'kiril999',
+      language_code: 'ru',
+      is_premium: true
+    },
+    chat: {
+      id: 345660516,
+      first_name: 'Kirill',
+      username: 'kiril999',
+      type: 'private'
+    },
+    date: 1741161920,
+    text: 'привнвапеа'
+  }
+}
+?? Сообщение от 345660516: привнвапеа
+?? Входящий Webhook: {
+  update_id: 800080970,
+  message: {
+    message_id: 90,
+    from: {
+      id: 345660516,
+      is_bot: false,
+      first_name: 'Kirill',
+      username: 'kiril999',
+      language_code: 'ru',
+      is_premium: true
+    },
+    chat: {
+      id: 345660516,
+      first_name: 'Kirill',
+      username: 'kiril999',
+      type: 'private'
+    },
+    date: 1741161934,
+    text: 'хай'
+  }
+}
+?? Сообщение от 345660516: хай
+?? Входящий Webhook: {
+  update_id: 800080971,
+  message: {
+    message_id: 92,
+    from: {
+      id: 345660516,
+      is_bot: false,
+      first_name: 'Kirill',
+      username: 'kiril999',
+      language_code: 'ru',
+      is_premium: true
+    },
+    chat: {
+      id: 345660516,
+      first_name: 'Kirill',
+      username: 'kiril999',
+      type: 'private'
+    },
+    date: 1741161997,
+    text: 'добрый'
+  }
+}
+?? Сообщение от 345660516: добрый

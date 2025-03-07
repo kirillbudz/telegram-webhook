@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Чат с Telegram-ботом</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #e0f7fa;
+            margin: 0;
+        }
+        .chat-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.3s;
+        }
+        .chat-button:hover {
+            background: #0056b3;
+        }
+        .chat-container {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 400px;
+            max-height: 500px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        .chat-container.closed {
+            max-height: 0;
+            padding: 0 20px;
+        }
+        .chat-box {
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ccc;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #f9f9f9;
+            border-radius: 5px;
+        }
+        .message {
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            background: #e0f7fa;
+            align-self: flex-start;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+        .message.bot {
+            background: #c8e6c9;
+            align-self: flex-end;
+        }
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+        .input-group input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        .input-group button {
+            padding: 10px 20px;
+            border: none;
+            background: #007bff;
+            color: white;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        .input-group button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <button class="chat-button" id="chatButton">������</button>
+    <div class="chat-container closed" id="chatContainer">
+        <div class="chat-box" id="chatBox"></div>
+        <div class="input-group">
+            <input type="text" id="messageInput" placeholder="Введите сообщение...">
+            <button id="sendButton">Отправить</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const botToken = "7878010731:AAHAbMc2VERUNH6lgZli66ob9MFDS42t75A";
+            const chatId = "345660516";
+            const apiUrl = `https://api.telegram.org/bot${botToken}/sendMessage`;
+            const serverUrl = "wss://xn----8sbijbyla1a0al.xn--p1ai:8080";
+
+            let socket;
+
+            // Функция для подключения к WebSocket
+            function connectWebSocket() {
+                socket = new WebSocket(serverUrl);
+
+                socket.addEventListener("open", () => {
+                    console.log("WebSocket connection opened");
+                });
+
+                socket.addEventListener("close", () => {
+                    console.log("WebSocket connection closed");
+                    // Попробовать переподключиться через 3 секунды
+                    setTimeout(connectWebSocket, 3000);
+                });
+
+                socket.addEventListener("error", (error) => {
+                    console.error("WebSocket error:", error);
+                });
+
+                socket.addEventListener("message", (event) => {
+                    const data = JSON.parse(event.data);
+                    displayMessage(data.sender, data.text, true);
+                });
+            }
+
+            connectWebSocket();
+
+            // Функция для отображения сообщений в чате
+            function displayMessage(sender, text, isBot = false) {
+                const chatBox = document.getElementById("chatBox");
+                const messageElement = document.createElement("div");
+                messageElement.classList.add("message");
+                if (isBot) {
+                    messageElement.classList.add("bot");
+                }
+                messageElement.textContent = `${sender}: ${text}`;
+                chatBox.appendChild(messageElement);
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+
+            // Отправка сообщений в Telegram
+            function sendMessage() {
+                const input = document.getElementById("messageInput");
+                if (!input || input.value.trim() === "") {
+                    console.warn("Сообщение не может быть пустым");
+                    return;
+                }
+                
+                const message = input.value;
+                input.value = "";
+
+                fetch(apiUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ chat_id: chatId, text: message })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (!data.ok) {
+                        console.error("Ошибка при отправке в Telegram:", data);
+                    } else {
+                        console.log("Сообщение отправлено в Telegram:", data);
+                        displayMessage("Вы", message);
+                    }
+                })
+                .catch(error => {
+                    console.error("Ошибка запроса:", error);
+                });
+            }
+
+            document.getElementById("sendButton").addEventListener("click", sendMessage);
+            document.getElementById("messageInput").addEventListener("keypress", (event) => {
+                if (event.key === "Enter") {
+                    sendMessage();
+                }
+            });
+
+            // Открытие и закрытие чата
+            document.getElementById("chatButton").addEventListener("click", () => {
+                const chatContainer = document.getElementById("chatContainer");
+                chatContainer.classList.toggle("closed");
+            });
+        });
+    </script>
+</body>
+</html>
