@@ -8,7 +8,11 @@ set -euo pipefail
 ### ---- НАСТРОЙКИ (меняйте при необходимости) -------------------------------
 SOCKS_PORT="${SOCKS_PORT:-1080}"
 SOCKS_USER="${SOCKS_USER:-proxyuser}"
-SOCKS_PASS="${SOCKS_PASS:-$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c 16)}"
+# head -c closes the pipe early, which kills tr with SIGPIPE; with pipefail+set -e
+# that would abort the script in a command substitution. Generate without a pipe.
+if [[ -z "${SOCKS_PASS:-}" ]]; then
+    SOCKS_PASS="$(openssl rand -hex 8 2>/dev/null || date +%s%N | sha256sum | head -c 16)"
+fi
 ### --------------------------------------------------------------------------
 
 if [[ $EUID -ne 0 ]]; then
